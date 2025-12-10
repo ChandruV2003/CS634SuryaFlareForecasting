@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CS634 — Surya Flare Forecasting Presentation (Chandru Vasudevan)</title>
+  <style>
+    @page { size: letter; margin: 1in; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      color:#111;
+      line-height:1.4;
+      font-size:12pt;
+    }
+    .course { font-variant: small-caps; font-size:11pt; text-align:center; margin:0 0 4pt 0; letter-spacing:0.5px; }
+    .title  { font-size:16pt; font-weight:700; text-align:center; margin:4pt 0 6pt 0; }
+    .meta   { font-size:11pt; margin:2pt 0; text-align:center; }
+    h2 { font-size:13.5pt; font-weight:700; margin:16pt 0 6pt 0; }
+    h3 { font-size:12pt; font-weight:700; margin:10pt 0 4pt 0; }
+    p  { margin:6pt 0; text-align:left; }
+    ul { margin:4pt 0 6pt 1.2em; }
+    li { margin:2pt 0; }
+    figure { display:block; margin:10pt auto; text-align:center; page-break-inside: avoid; }
+    figure img { max-width:100%; height:auto; border:0; object-fit:contain; background:#fff; box-shadow:0 0 6px rgba(0,0,0,0.08); }
+    figcaption { font-style:italic; font-size:10pt; margin-top:4pt; text-align:center; color:#374151; }
+    .small { color:#4b5563; font-size:10.5pt; }
+    .mono  { font-family:"Courier New", Courier, monospace; }
+    .term  { background:#000; color:#00ff66; padding:8px 10px; border-radius:4px; font-size:11pt; }
+    .pagebreak { page-break-before: always; }
+    @media print {
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      figure, img { page-break-inside: avoid; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="course">CS634 — Data Mining</div>
+  <div class="title">Surya Flare Forecasting — Presentation Outline</div>
+  <div class="meta"><strong>Student:</strong> Chandru Vasudevan (UCID: cv238 · <span class="mono">cv238@njit.edu</span>)</div>
+  <div class="meta"><strong>Assignment:</strong> Final Presentation (Option&nbsp;1 — Surya Foundation Model)</div>
+  <div class="meta"><strong>Format:</strong> PowerPoint / PDF with ≥60 slides; this HTML is a printable narrative companion.</div>
+
+  <h2>Overview</h2>
+  <p>
+    This document captures the content and structure of my CS634 final presentation on the IBM/NASA
+    <strong>Surya</strong> foundation model and a small-scale <strong>flare forecasting</strong> demo. It mirrors the
+    slide deck (titles, figures, and key bullet points) so it can be printed to PDF and reviewed without PowerPoint.
+  </p>
+  <ul>
+    <li>Summarize Surya and the flare forecasting task.</li>
+    <li>Describe the environment, data pipeline, and demo model.</li>
+    <li>Show screenshots of input/output/execution (figures embedded below).</li>
+    <li>Report quantitative metrics and qualitative examples.</li>
+    <li>Discuss limitations and future work relative to the full Surya pipeline.</li>
+  </ul>
+
+  <div class="pagebreak"></div>
+
+  <h2>1. Surya and Flare Forecasting</h2>
+  <p>
+    Surya is an IBM/NASA <strong>heliophysics foundation model</strong> trained on multi-instrument solar data. Instead
+    of training a fresh model per downstream task, Surya provides a reusable encoder whose representations can be
+    adapted for applications like <em>solar flare forecasting</em>, coronal mass ejection prediction, and anomaly
+    detection in solar imagery.
+  </p>
+  <h3>1.1 Foundation Model Perspective</h3>
+  <ul>
+    <li>Pretrained on large-scale solar observations; captures common spatial and temporal patterns.</li>
+    <li>Downstream tasks attach light-weight heads (e.g., binary flare classifier) on top of frozen or fine-tuned features.</li>
+    <li>Goal: reduce task-specific data requirements and improve generalization across missions/instruments.</li>
+  </ul>
+  <h3>1.2 Flare Forecasting Task</h3>
+  <ul>
+    <li>Binary classification: predict whether a flare will occur within a time window given recent solar images.</li>
+    <li>Inputs: sequences of images (\(T \times C \times H \times W\)), typically from EUV/x-ray channels.</li>
+    <li>Labels: 1 for flare, 0 for non-flare episodes.</li>
+    <li>Downstream objective: high recall (few missed flares) with acceptable precision (limited false alarms).</li>
+  </ul>
+
+  <div class="pagebreak"></div>
+
+  <h2>2. Environment and Tools</h2>
+  <p>
+    The demo pipeline is implemented in Python using PyTorch and standard scientific libraries. The Surya and
+    SuryaBench APIs are emulated here with a small CNN-based stand-in model for ease of experimentation on local
+    hardware.
+  </p>
+  <figure>
+    <img src="assets/env.png" alt="Environment output (Python, PyTorch, device)">
+    <figcaption>Fig. 1. Environment setup (Python version, PyTorch version, device).</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Python:</strong> 3.13.x · <strong>PyTorch:</strong> 2.x (CPU in this demo).</li>
+    <li><strong>Device:</strong> CPU-only; training loops kept intentionally short.</li>
+    <li><strong>Libraries:</strong> <span class="mono">torch</span>, <span class="mono">numpy</span>, <span class="mono">matplotlib</span>, <span class="mono">sklearn</span>.</li>
+  </ul>
+  <pre class="mono term">Python 3.13.3
+PyTorch 2.9.1
+CUDA available: False
+Running on device: cpu</pre>
+
+  <div class="pagebreak"></div>
+
+  <h2>3. Data and Preprocessing</h2>
+  <p>
+    In a full SuryaBench setup, the flare dataset is loaded from pre-defined train/validation/test splits. For this
+    demo, we mirror that structure and focus on the <em>shape</em> and <em>flow</em> of data rather than the exact
+    mission archives.
+  </p>
+  <figure>
+    <img src="assets/tree.png" alt="Dataset root and train/val/test counts">
+    <figcaption>Fig. 2. Demo dataset root path and placeholder train/val/test counts.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/example.png" alt="Example tensor shape, label, and metadata">
+    <figcaption>Fig. 3. Example sample: tensor shape, binary label, and timestamp metadata.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/batch.png" alt="Batch tensor and label shapes">
+    <figcaption>Fig. 4. Batch sanity check: shapes of <span class="mono">batch_x</span> and <span class="mono">batch_y</span>.</figcaption>
+  </figure>
+  <ul>
+    <li>Each example: tensor of shape \((T, C, H, W)\) (e.g., 8 time steps, 1 channel, \(128\times128\) pixels).</li>
+    <li>Labels: binary flare indicator (1 = flare, 0 = non-flare).</li>
+    <li>DataLoaders assemble batches of shape \((B, T, C, H, W)\) for efficient training.</li>
+  </ul>
+
+  <div class="pagebreak"></div>
+
+  <h2>4. Demo Model Architecture</h2>
+  <p>
+    To approximate Surya&rsquo;s flare forecasting head on limited hardware, we define a compact CNN,
+    <span class="mono">TinyFlareNet</span>, that averages over time, encodes spatial structure with a small backbone,
+    and outputs a single logit per example.
+  </p>
+  <figure>
+    <img src="assets/model.png" alt="TinyFlareNet parameter count">
+    <figcaption>Fig. 5. TinyFlareNet: small CNN backbone + MLP head (~66k parameters).</figcaption>
+  </figure>
+  <ul>
+    <li>Temporal pooling: average across time steps \(T\) \(\rightarrow\) single \(C \times H \times W\) frame.</li>
+    <li>Backbone: two convolutional blocks + adaptive average pooling to a compact spatial grid.</li>
+    <li>Head: fully-connected layers mapping flattened features to one logit (flare probability via sigmoid).</li>
+  </ul>
+  <figure>
+    <img src="assets/forward.png" alt="Forward pass output shape">
+    <figcaption>Fig. 6. Forward pass sanity check: model outputs a vector of logits of shape \((B,)\).</figcaption>
+  </figure>
+
+  <div class="pagebreak"></div>
+
+  <h2>5. Training Configuration</h2>
+  <p>
+    The training loop follows a standard supervised classification pattern with binary cross-entropy loss and the
+    AdamW optimizer. We train for only a few epochs to keep turnaround time reasonable on CPU.
+  </p>
+  <ul>
+    <li>Loss: <span class="mono">BCEWithLogitsLoss</span> (numerically stable combination of sigmoid + BCE).</li>
+    <li>Optimizer: <span class="mono">AdamW</span> with learning rate \(3\times10^{-4}\).</li>
+    <li>Batch size: 4; epochs: 2 (demo run).</li>
+    <li>Best model checkpoint chosen by validation accuracy.</li>
+  </ul>
+  <figure>
+    <img src="assets/train1.png" alt="Training logs (part 1)">
+    <figcaption>Fig. 7. Training logs (part&nbsp;1): epoch-level loss/accuracy and checkpoint saves.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/train2.png" alt="Training logs (part 2)">
+    <figcaption>Fig. 8. Training logs (part&nbsp;2): small improvement in validation accuracy by epoch&nbsp;2.</figcaption>
+  </figure>
+
+  <div class="pagebreak"></div>
+
+  <h2>6. Test Metrics</h2>
+  <p>
+    After reloading the best validation checkpoint, we evaluate on the held-out test split and compute standard
+    binary classification metrics.
+  </p>
+  <figure>
+    <img src="assets/metrics.png" alt="Printed classification metrics">
+    <figcaption>Fig. 9. Test metrics from the demo run (Accuracy, Precision, Recall, F1, ROC-AUC).</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Accuracy:</strong> ≈ 0.562</li>
+    <li><strong>Precision:</strong> ≈ 0.562</li>
+    <li><strong>Recall:</strong> ≈ 1.000</li>
+    <li><strong>F1 score:</strong> ≈ 0.720</li>
+    <li><strong>ROC-AUC:</strong> ≈ 0.523</li>
+  </ul>
+  <p class="small">
+    These numbers indicate a model that <em>rarely misses flares</em> (recall = 1.0) but raises many false alarms
+    (precision ≈ 0.56). ROC-AUC slightly above 0.5 reflects limited discriminative power in this tiny demo.
+  </p>
+
+  <div class="pagebreak"></div>
+
+  <h2>7. ROC Curve and Confusion Matrix</h2>
+  <figure>
+    <img src="assets/roc.png" alt="ROC curve">
+    <figcaption>Fig. 10. ROC curve — only slightly above the diagonal, matching ROC-AUC ≈ 0.52.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/cm.png" alt="Confusion matrix">
+    <figcaption>Fig. 11. Confusion matrix — many positives predicted, no true negatives in this small run.</figcaption>
+  </figure>
+  <p>
+    The confusion matrix reveals a tendency to classify most examples as flares, explaining recall = 1.0 and
+    lower precision. In an operational setting, one would typically tune the decision threshold or re-balance the
+    loss to trade off recall and precision more appropriately.
+  </p>
+
+  <div class="pagebreak"></div>
+
+  <h2>8. Qualitative Examples</h2>
+  <p>
+    To complement scalar metrics, we inspect a few representative predictions and their corresponding input
+    sequences.
+  </p>
+  <figure>
+    <img src="assets/correct.png" alt="Correct flare prediction">
+    <figcaption>Fig. 12. Correct flare prediction — input sequence where the model assigns high flare probability and the label is 1.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/fp.png" alt="False positive flare prediction">
+    <figcaption>Fig. 13. False positive — visually quiet period misclassified as flare.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/fn.png" alt="Missed flare (false negative)">
+    <figcaption>Fig. 14. Missed flare — example where the model underestimates flare probability.</figcaption>
+  </figure>
+  <p>
+    Even in this simplified setting, qualitative inspection helps identify systematic failure modes and guides
+    potential improvements (e.g., better temporal modeling, additional channels, or more balanced training data).
+  </p>
+
+  <div class="pagebreak"></div>
+
+  <h2>9. Discussion</h2>
+  <h3>9.1 Relationship to Official Surya Pipeline</h3>
+  <ul>
+    <li>This demo mirrors the <em>structure</em> of Surya&rsquo;s flare forecasting pipeline (data &rarr; encoder &rarr; head &rarr; metrics).</li>
+    <li>However, it uses a compact CNN rather than the full pretrained Surya encoder.</li>
+    <li>Results therefore should be interpreted as a <em>learning exercise</em>, not a benchmark against the official Surya paper.</li>
+  </ul>
+  <h3>9.2 Limitations</h3>
+  <ul>
+    <li>Small synthetic/demo dataset; no rigorous train/val/test split from the official SuryaBench.</li>
+    <li>CPU-only training, few epochs, and small model capacity cap performance.</li>
+    <li>No explicit class imbalance handling or threshold tuning, leading to many false positives.</li>
+  </ul>
+  <h3>9.3 Potential Improvements</h3>
+  <ul>
+    <li>Integrate the official SuryaBench flare dataset loader and pretrained Surya encoder.</li>
+    <li>Train a richer flare head (e.g., temporal attention) and calibrate probabilities.</li>
+    <li>Explore additional evaluation metrics (e.g., precision–recall curves, cost-sensitive metrics).</li>
+  </ul>
+
+  <div class="pagebreak"></div>
+
+  <h2>10. Conclusion</h2>
+  <p>
+    Within the constraints of local hardware and time, this project:
+  </p>
+  <ul>
+    <li>Reconstructed a miniature flare forecasting pipeline in the spirit of Surya&rsquo;s downstream tasks.</li>
+    <li>Demonstrated end-to-end execution: data loading, model inference, training loops, metrics, and plots.</li>
+    <li>Highlighted the challenges of flare forecasting (high recall vs precision trade-offs) even for small demo models.</li>
+  </ul>
+  <p>
+    The companion PowerPoint deck uses the same figures and structure but in slide form for the CS634 presentation.
+    This HTML/PDF narrative serves as a detailed reference for grading and future improvements.
+  </p>
+
+</body>
+</html>
+
+
