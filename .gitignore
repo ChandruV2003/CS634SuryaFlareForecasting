@@ -1,0 +1,12 @@
+# OS cruft
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Archives / exports
+*.zip
+*.rtf
+
+# PowerPoint/Office temp files
+~$*
